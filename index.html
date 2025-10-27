@@ -3,195 +3,168 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>System Configuration Dashboard - Vedant</title>
+    <meta name="description" content="create a live chat app by node js for server and use json for storeing previas chat create json by server.js if not exist">
+    <title>LAN chat app</title>
+    <style>body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #333; } .chat-container { background-color: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); width: 100%; max-width: 600px; height: 90vh; display: flex; flex-direction: column; overflow: hidden; } header { background-color: #4CAF50; color: white; padding: 18px 25px; text-align: center; border-top-left-radius: 12px; border-top-right-radius: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); } h1 { margin: 0; font-size: 1.8em; } .chat-window { flex-grow: 1; padding: 20px; overflow-y: auto; background-color: #e9ecef; border-bottom: 1px solid #ddd; } .chat-messages { display: flex; flex-direction: column; gap: 10px; } .message { display: flex; margin-bottom: 8px; } .message.self { justify-content: flex-end; } .message-bubble { max-width: 70%; padding: 12px 15px; border-radius: 20px; line-height: 1.4; word-wrap: break-word; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); } .message.other .message-bubble { background-color: #dcf8c6; color: #333; border-bottom-left-radius: 2px; align-self: flex-start; } .message.self .message-bubble { background-color: #4CAF50; color: white; border-bottom-right-radius: 2px; align-self: flex-end; } .message-meta { font-size: 0.75em; color: #666; margin-top: 4px; text-align: right; } .message.other .message-meta { text-align: left; } .message-input-area { display: flex; padding: 15px 20px; background-color: #f8f9fa; border-top: 1px solid #eee; } #message-input { flex-grow: 1; padding: 12px 18px; border: 1px solid #ccc; border-radius: 25px; font-size: 1em; outline: none; transition: border-color 0.3s ease; } #message-input:focus { border-color: #4CAF50; box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2); } #send-button { background-color: #4CAF50; color: white; border: none; padding: 12px 20px; margin-left: 10px; border-radius: 25px; cursor: pointer; font-size: 1em; transition: background-color 0.3s ease, transform 0.1s ease; outline: none; } #send-button:hover { background-color: #45a049; } #send-button:active { transform: translateY(1px); } /* Responsive adjustments */ @media (max-width: 768px) { .chat-container { width: 95%; height: 95vh; } header h1 { font-size: 1.6em; } .message-input-area { padding: 10px 15px; } #message-input, #send-button { padding: 10px 15px; font-size: 0.95em; } } @media (max-width: 480px) { .chat-container { border-radius: 0; height: 100vh; max-width: 100%; } header { border-radius: 0; padding: 15px; } .chat-window { padding: 15px; } .message-input-area { flex-direction: column; align-items: stretch; padding: 10px; } #message-input { margin-bottom: 10px; margin-left: 0; } #send-button { margin-left: 0; } }
 
-    <!-- 
-        =========================================================
-        [INLINE CSS] - Professional Dark Theme & Dashboard Layout
-        =========================================================
-    -->
-    <style>
-        /* Body and Base Styles (Dark Theme) */
-        body {
-            background-color: #1a1a2e; /* Deep dark purple/blue */
-            color: #e0e0e0;
-            font-family: 'Arial', sans-serif;
-            margin: 0;
-            padding: 20px;
-            min-height: 100vh;
-        }
-        /* Header/Title Styling */
-        h1 {
-            color: #4cd137; /* Bright Green */
-            text-align: center;
-            border-bottom: 2px solid #4cd137;
-            padding-bottom: 10px;
-            margin-bottom: 30px;
-            font-weight: 300;
-        }
-        /* Main Dashboard Container */
-        .dashboard-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        /* Dashboard Card Style */
-        .card {
-            background-color: #2c2c54; /* Darker card background */
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-            transition: transform 0.3s;
-        }
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.6);
-        }
-        /* Card Headings */
-        .card h2 {
-            color: #5352ed; /* Blue/Violet for card titles */
-            margin-top: 0;
-            border-bottom: 1px dashed #34346e;
-            padding-bottom: 5px;
-        }
-        /* Status Text Styling */
-        .status-text {
-            font-weight: bold;
-            font-size: 1.1em;
-            margin-top: 10px;
-        }
-        /* Button Styling */
-        .action-button {
-            background-color: #fbc531; /* Amber/Gold */
-            color: #1a1a2e;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-            margin-top: 10px;
-            font-weight: bold;
-        }
-        .action-button:hover {
-            background-color: #e77f67; /* A warmer color on hover */
-        }
     </style>
-    
-    <!-- 
-        =========================================================
-        [INLINE JAVASCRIPT] - Dynamic Simulation & Interaction
-        =========================================================
-    -->
-    <script>
-        // Global system status object
-        const systemStatus = {
-            cpu: { utilization: 25, status: 'Optimal' },
-            memory: { utilization: 40, status: 'Normal' },
-            disk: { utilization: 75, status: 'Warning' }
-        };
-
-        /**
-         * Function to initialize and update the dashboard data.
-         * Shows proficiency in DOM manipulation.
-         */
-        function updateDashboard() {
-            // Update CPU Card
-            document.getElementById('cpu-utilization').innerText = systemStatus.cpu.utilization + '%';
-            document.getElementById('cpu-status').innerText = systemStatus.cpu.status;
-            document.getElementById('cpu-status').style.color = (systemStatus.cpu.utilization < 50) ? '#4cd137' : '#fbc531';
-
-            // Update Memory Card
-            document.getElementById('memory-utilization').innerText = systemStatus.memory.utilization + '%';
-            document.getElementById('memory-status').innerText = systemStatus.memory.status;
-
-            // Update Disk Card
-            document.getElementById('disk-utilization').innerText = systemStatus.disk.utilization + '%';
-            document.getElementById('disk-status').innerText = systemStatus.disk.status;
-            document.getElementById('disk-status').style.color = (systemStatus.disk.utilization < 80) ? '#4cd137' : '#e77f67';
-        }
-
-        /**
-         * Function to simulate a service restart.
-         * Demonstrates event handling and UI feedback.
-         */
-        function restartService(serviceName) {
-            const button = event.target; // Get the clicked button
-            button.disabled = true;
-            button.innerText = `Restarting ${serviceName}...`;
-            button.style.backgroundColor = '#5352ed';
-
-            // Simulate network latency/process time with setTimeout
-            setTimeout(() => {
-                alert(`SUCCESS: ${serviceName} service has been restarted.`);
-                button.disabled = false;
-                button.innerText = `Restart ${serviceName}`;
-                button.style.backgroundColor = '#fbc531';
-            }, 1500); // 1.5 seconds delay
-        }
-
-        // Run the initialization function when the page loads
-        window.onload = updateDashboard;
-    </script>
 </head>
-
 <body>
-
-    <h1>
-        <span style="font-size: 0.8em; color: #5352ed;">[</span> 
-        AWS EC2 System Configuration Dashboard 
-        <span style="font-size: 0.8em; color: #5352ed;">]</span>
-    </h1>
-
-    <div class="dashboard-container">
-        
-        <!-- CARD 1: CPU Monitoring -->
-        <div class="card">
-            <h2>CPU Utilization</h2>
-            <p>Current Load: <span id="cpu-utilization" class="status-text">...</span></p>
-            <p>Health Status: <span id="cpu-status" class="status-text">...</span></p>
-            <p>Action:</p>
-            <button class="action-button" onclick="restartService('Monitoring')">
-                Restart Monitoring Agent
-            </button>
+    <div id="server-connect-container">
+        <header><h1>Connect to Server</h1></header>
+        <div class="login-form">
+            <input type="text" id="server-ip-input" placeholder="ws://192.168.1.100:3000" value="ws://147.185.221.26:5567">
+            <button id="connect-button">Connect</button>
+            <p id="server-error-message"></p>
         </div>
-
-        <!-- CARD 2: Memory/RAM Monitoring -->
-        <div class="card">
-            <h2>Memory Usage (RAM)</h2>
-            <p>Used Percentage: <span id="memory-utilization" class="status-text">...</span></p>
-            <p>Swap Status: <span id="memory-status" class="status-text" style="color: #4cd137;">Enabled</span></p>
-            <p>Action:</p>
-            <button class="action-button" onclick="restartService('Web')">
-                Restart Web Server
-            </button>
-        </div>
-        
-        <!-- CARD 3: Disk Status -->
-        <div class="card">
-            <h2>Root Volume Status</h2>
-            <p>Disk Usage: <span id="disk-utilization" class="status-text">...</span></p>
-            <p>File System Health: <span id="disk-status" class="status-text">...</span></p>
-            <p>Action:</p>
-            <button class="action-button" onclick="restartService('Database')">
-                Restart Database Service
-            </button>
-        </div>
-        
     </div>
 
-    <!-- Footer for mandatory attributions, styled professionally -->
-    <footer style="text-align: center; margin-top: 50px; padding-top: 20px; border-top: 1px dashed #34346e;">
-        <p style="font-size: 0.9em; color: #5352ed;">
-            SYSTEM MOCKUP: Created by <strong style="color: #4cd137;">VEDANT</strong>
-            <span style="margin: 0 10px; color: #5352ed;">|</span> 
-            Simulated environment hosted on <i style="color: #fbc531;">AWS EC2</i>
-        </p>
-        <p style="font-size: 0.7em; color: #5352ed;">
-            *This is a client-side simulation demonstration only.
-        </p>
-    </footer>
+    <div id="login-container" style="display: none;">
+        <header><h1>Login or Register</h1></header>
+        <div class="login-form">
+            <input type="text" id="username-input" placeholder="Username">
+            <input type="password" id="password-input" placeholder="Password">
+            <button id="login-button">Login</button>
+            <button id="register-button">Register</button>
+            <p id="error-message"></p>
+        </div>
+    </div>
 
+    <div id="chat-container" class="chat-container" style="display: none;">
+        <header><h1>LAN Chat App</h1></header>
+        <div class="chat-window">
+            <div id="chat-messages" class="chat-messages"></div>
+        </div>
+        <div class="message-input-area">
+            <input type="text" id="message-input" placeholder="Type your message...">
+            <button id="send-button">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chat-messages');
+const messageInput = document.getElementById('message-input');
+const sendButton = document.getElementById('send-button');
+const loginContainer = document.getElementById('login-container');
+const chatContainer = document.getElementById('chat-container');
+const usernameInput = document.getElementById('username-input');
+const passwordInput = document.getElementById('password-input');
+const loginButton = document.getElementById('login-button');
+const registerButton = document.getElementById('register-button');
+const errorMessage = document.getElementById('error-message');
+
+const serverConnectContainer = document.getElementById('server-connect-container');
+const serverIpInput = document.getElementById('server-ip-input');
+const connectButton = document.getElementById('connect-button');
+const serverErrorMessage = document.getElementById('server-error-message');
+
+let username = '';
+let ws; // Declare WebSocket globally
+
+document.addEventListener('DOMContentLoaded', () => {
+    connectButton.addEventListener('click', () => {
+        const serverIP = serverIpInput.value.trim();
+        if (serverIP) {
+            try {
+                ws = new WebSocket(serverIP);
+                ws.onopen = () => {
+                    console.log('Connected to WebSocket server');
+                    serverConnectContainer.style.display = 'none';
+                    loginContainer.style.display = 'flex';
+                };
+
+                ws.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+
+                    if (Array.isArray(data)) {
+                        // Chat history
+                        data.forEach(msg => displayMessage(msg, msg.user === username));
+                    } else if (data.type === 'loggedin') {
+                        username = data.username;
+                        loginContainer.style.display = 'none';
+                        chatContainer.style.display = 'flex';
+                    } else if (data.type === 'error') {
+                        errorMessage.textContent = data.message;
+                    } else {
+                        // New message
+                        const isSelf = (data.user === username);
+                        displayMessage(data, isSelf);
+                    }
+                };
+
+                ws.onclose = () => {
+                    console.log('Disconnected from WebSocket server');
+                    serverConnectContainer.style.display = 'flex';
+                    loginContainer.style.display = 'none';
+                    chatContainer.style.display = 'none';
+                    serverErrorMessage.textContent = 'Disconnected from server.';
+                };
+
+                ws.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                    serverErrorMessage.textContent = 'Connection error. Check the server IP.';
+                };
+
+            } catch (e) {
+                serverErrorMessage.textContent = "Invalid WebSocket URL.";
+            }
+        } else {
+            serverErrorMessage.textContent = 'Please enter a server IP.';
+        }
+    });
+
+    function login() {
+        const user = usernameInput.value.trim();
+        const password = passwordInput.value.trim();
+        if (user && password) {
+            ws.send(JSON.stringify({ type: 'login', username: user, password: password }));
+        }
+    }
+
+    function register() {
+        const user = usernameInput.value.trim();
+        const password = passwordInput.value.trim();
+        if (user && password) {
+            ws.send(JSON.stringify({ type: 'register', username: user, password: password }));
+        }
+    }
+
+    loginButton.addEventListener('click', login);
+    registerButton.addEventListener('click', register);
+
+    const sendMessage = () => {
+        const message = messageInput.value.trim();
+        if (message) {
+            ws.send(JSON.stringify({ type: 'message', message: message }));
+            messageInput.value = '';
+        }
+    };
+
+    sendButton.addEventListener('click', sendMessage);
+
+    messageInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendMessage();
+    });
+});
+
+function displayMessage(data, isSelf = false) {
+    const messageElement = document.createElement('div');
+    messageElement.classList.add('message', isSelf ? 'self' : 'other');
+
+    const bubble = document.createElement('div');
+    bubble.classList.add('message-bubble');
+    bubble.innerHTML = `<strong>${data.user}:</strong> ${data.message}`;
+
+    const meta = document.createElement('div');
+    meta.classList.add('message-meta');
+    const date = new Date(data.timestamp);
+    meta.textContent = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    bubble.appendChild(meta);
+    messageElement.appendChild(bubble);
+    chatMessages.appendChild(messageElement);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+    </script>
 </body>
 </html>
